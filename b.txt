@@ -1,1 +1,438 @@
-勾勾搭
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>霸道海參崴愛上我</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1a1018;
+    }
+
+    /* 共用全螢幕舞台容器 */
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      /* 浪漫黃昏晴空漸層 */
+      background: linear-gradient(180deg, #74b9ff 0%, #a29bfe 42%, #ffeaa7 80%, #fab1a0 100%);
+    }
+
+    /* 背景 SVG 場景鋪滿全螢幕 */
+    .scene-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    /* 飄落的花瓣粒子動畫 */
+    .petal {
+      position: absolute;
+      width: 14px;
+      height: 10px;
+      background: radial-gradient(circle at 30% 30%, #fff0f5, #ff758c);
+      border-radius: 15px 0 15px 0;
+      opacity: 0.85;
+      pointer-events: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg) translateX(0);
+        opacity: 0;
+      }
+      15% { opacity: 0.9; }
+      100% {
+        transform: translateY(110vh) rotate(360deg) translateX(60px);
+        opacity: 0.2;
+      }
+    }
+
+    /* 人物1（圓滾滾小狗）呼吸微動動畫 */
+    .character-dog {
+      transform-origin: 50% 85%;
+      animation: breathe 2.8s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scaleY(1) translateY(0); }
+      50% { transform: scaleY(1.03) translateY(-4px); }
+    }
+
+    /* 噴泉水流閃爍動畫 */
+    .fountain-water {
+      animation: sparkle 1.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes sparkle {
+      from { opacity: 0.7; }
+      to { opacity: 1; }
+    }
+
+    /* ================= 封面 UI 層 ================= */
+    #cover-ui {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6vh 20px 8vh;
+      transition: opacity 0.8s ease;
+    }
+
+    .title-wrapper {
+      text-align: center;
+      animation: floatTitle 3s ease-in-out infinite;
+    }
+
+    .subtitle {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.85);
+      color: #b53471;
+      font-weight: bold;
+      font-size: 1rem;
+      letter-spacing: 4px;
+      padding: 6px 20px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .game-title {
+      font-size: clamp(2.4rem, 6vw, 4.8rem);
+      font-weight: 900;
+      color: #fffdf7;
+      letter-spacing: 6px;
+      text-shadow:
+        0 4px 0 #b53471,
+        0 8px 20px rgba(131, 52, 113, 0.85),
+        0 0 30px rgba(255, 234, 167, 0.9);
+    }
+
+    @keyframes floatTitle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .start-btn {
+      padding: 16px 56px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #ffffff;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #ff6b81 0%, #ff4757 100%);
+      border: 3px solid #fff3d6;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(255, 71, 87, 0.55);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .start-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 12px 32px rgba(255, 71, 87, 0.85);
+    }
+
+    .start-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ================= 遊戲對話 UI 層 ================= */
+    #game-ui {
+      display: none;
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 28px;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .dialogue-box {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      background: rgba(28, 18, 36, 0.88);
+      border: 2px solid #f7c59f;
+      border-radius: 18px;
+      padding: 24px 32px;
+      color: #ffffff;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .speaker-name {
+      display: inline-block;
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      color: #fff;
+      font-weight: bold;
+      font-size: 1.15rem;
+      padding: 4px 20px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .dialogue-text {
+      font-size: 1.3rem;
+      line-height: 1.7;
+      min-height: 3.4em;
+    }
+
+    .next-hint {
+      text-align: right;
+      font-size: 0.9rem;
+      color: #f7c59f;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stage" id="stage">
+    <!-- 純程式碼繪製的 SVG 城堡花園與人物1（小狗） -->
+    <svg class="scene-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- 陽光光束漸層 -->
+        <linearGradient id="sunbeam" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff9d6" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#fff9d6" stop-opacity="0" />
+        </linearGradient>
+        <!-- 小狗毛色漸層 -->
+        <radialGradient id="dogFur" cx="45%" cy="35%" r="60%">
+          <stop offset="0%" stop-color="#fff3dc" />
+          <stop offset="65%" stop-color="#edd1a8" />
+          <stop offset="100%" stop-color="#cfa976" />
+        </radialGradient>
+        <!-- 城堡石牆漸層 -->
+        <linearGradient id="castleWall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fdfbf7" />
+          <stop offset="100%" stop-color="#dcd6e8" />
+        </linearGradient>
+      </defs>
+
+      <!-- 陽光斜射 -->
+      <polygon points="0,0 550,0 1100,900 150,900" fill="url(#sunbeam)" />
+
+      <!-- 遠景山丘與樹林 -->
+      <ellipse cx="250" cy="620" rx="450" ry="180" fill="#7bed9f" opacity="0.6" />
+      <ellipse cx="1350" cy="610" rx="500" ry="190" fill="#2ed573" opacity="0.5" />
+
+      <!-- 華麗城堡主體（右側） -->
+      <g id="castle">
+        <!-- 左塔樓 -->
+        <rect x="920" y="230" width="90" height="340" fill="url(#castleWall)" stroke="#b8b0c8" stroke-width="2" />
+        <polygon points="910,230 965,120 1020,230" fill="#5f6caf" />
+        <!-- 中央主堡 -->
+        <rect x="1010" y="270" width="230" height="300" fill="url(#castleWall)" stroke="#b8b0c8" stroke-width="2" />
+        <polygon points="1000,270 1125,150 1250,270" fill="#4b5596" />
+        <!-- 右塔樓 -->
+        <rect x="1240" y="210" width="100" height="360" fill="url(#castleWall)" stroke="#b8b0c8" stroke-width="2" />
+        <polygon points="1230,210 1290,95 1350,210" fill="#5f6caf" />
+        <!-- 城堡拱門與窗戶 -->
+        <path d="M1085,570 L1085,460 A40,40 0 0,1 1165,460 L1165,570 Z" fill="#6c5ce7" opacity="0.45" />
+        <rect x="952" y="280" width="24" height="45" rx="12" fill="#ffeaa7" />
+        <rect x="1278" y="265" width="24" height="45" rx="12" fill="#ffeaa7" />
+        <rect x="1060" y="320" width="26" height="50" rx="13" fill="#ffeaa7" />
+        <rect x="1160" y="320" width="26" height="50" rx="13" fill="#ffeaa7" />
+      </g>
+
+      <!-- 花園草地與石板步道 -->
+      <rect x="0" y="550" width="1600" height="350" fill="#55efc4" />
+      <path d="M0,620 Q800,560 1600,630 L1600,900 L0,900 Z" fill="#26de81" />
+      <!-- 碎石小徑 -->
+      <polygon points="320,900 580,570 860,570 1150,900" fill="#f7f1e3" />
+      <polygon points="340,900 590,570 850,570 1120,900" fill="#ede4d3" />
+
+      <!-- 白色歐式花園欄杆（左側） -->
+      <g fill="#ffffff" stroke="#d1ccc0" stroke-width="2">
+        <rect x="60" y="510" width="520" height="14" rx="4" />
+        <rect x="60" y="565" width="520" height="16" rx="4" />
+        <rect x="90" y="524" width="18" height="41" rx="6" />
+        <rect x="150" y="524" width="18" height="41" rx="6" />
+        <rect x="210" y="524" width="18" height="41" rx="6" />
+        <rect x="270" y="524" width="18" height="41" rx="6" />
+        <rect x="330" y="524" width="18" height="41" rx="6" />
+        <rect x="390" y="524" width="18" height="41" rx="6" />
+        <rect x="450" y="524" width="18" height="41" rx="6" />
+        <rect x="510" y="524" width="18" height="41" rx="6" />
+      </g>
+
+      <!-- 大理石噴泉（右中景） -->
+      <g id="fountain" transform="translate(1060, 560)">
+        <!-- 水池底座 -->
+        <ellipse cx="0" cy="95" rx="185" ry="48" fill="#dfe4ea" stroke="#a4b0be" stroke-width="3" />
+        <ellipse cx="0" cy="88" rx="165" ry="38" fill="#70a1ff" />
+        <!-- 中柱與水盤 -->
+        <rect x="-22" y="10" width="44" height="80" fill="#f1f2f6" />
+        <ellipse cx="0" cy="12" rx="95" ry="24" fill="#dfe4ea" stroke="#a4b0be" stroke-width="2" />
+        <rect x="-14" y="-45" width="28" height="55" fill="#f1f2f6" />
+        <ellipse cx="0" cy="-45" rx="52" ry="14" fill="#dfe4ea" stroke="#a4b0be" stroke-width="2" />
+        <!-- 噴泉水流 -->
+        <g class="fountain-water" fill="none" stroke="#e0f7fa" stroke-width="4" stroke-linecap="round">
+          <path d="M0,-48 Q-35,-95 -48,-45" />
+          <path d="M0,-48 Q35,-95 48,-45" />
+          <path d="M-45,-40 Q-85,0 -88,12" />
+          <path d="M45,-40 Q85,0 88,12" />
+          <path d="M-85,18 Q-130,55 -135,88" />
+          <path d="M85,18 Q130,55 135,88" />
+        </g>
+      </g>
+
+      <!-- 玫瑰花叢（前景左右兩側） -->
+      <g id="rose-bushes">
+        <!-- 左側花叢 -->
+        <ellipse cx="160" cy="760" rx="220" ry="95" fill="#20bf6b" />
+        <circle cx="90" cy="730" r="18" fill="#ff6b81" />
+        <circle cx="145" cy="710" r="20" fill="#ff4757" />
+        <circle cx="210" cy="735" r="17" fill="#ff9ff3" />
+        <circle cx="265" cy="765" r="19" fill="#ff6b81" />
+        <circle cx="120" cy="775" r="18" fill="#ff9ff3" />
+        <!-- 右側花叢 -->
+        <ellipse cx="1440" cy="780" rx="230" ry="100" fill="#20bf6b" />
+        <circle cx="1350" cy="750" r="19" fill="#ff4757" />
+        <circle cx="1420" cy="725" r="21" fill="#ff6b81" />
+        <circle cx="1495" cy="745" r="18" fill="#ff9ff3" />
+        <circle cx="1390" cy="790" r="17" fill="#ff9ff3" />
+      </g>
+
+      <!-- 人物1：圓滾滾的可愛米色小狗（海參崴） -->
+      <g class="character-dog" transform="translate(610, 620)">
+        <!-- 地面影子 -->
+        <ellipse cx="0" cy="145" rx="135" ry="30" fill="rgba(0, 0, 0, 0.22)" />
+
+        <!-- 圓胖身體 -->
+        <path d="M-115,65 C-125,-25 -85,-95 0,-95 C85,-95 125,-25 115,65 C110,125 65,142 0,142 C-65,142 -110,125 -115,65 Z"
+              fill="url(#dogFur)" stroke="#b8905c" stroke-width="3" />
+
+        <!-- 圓圓大頭 -->
+        <ellipse cx="0" cy="-68" rx="92" ry="78" fill="url(#dogFur)" stroke="#b8905c" stroke-width="3" />
+
+        <!-- 左垂耳 -->
+        <path d="M-76,-102 C-112,-98 -122,-58 -98,-46 C-82,-38 -68,-64 -66,-86 Z"
+              fill="#d4aa74" stroke="#a67c46" stroke-width="3" />
+        <!-- 右垂耳 -->
+        <path d="M76,-102 C112,-98 122,-58 98,-46 C82,-38 68,-64 66,-86 Z"
+              fill="#d4aa74" stroke="#a67c46" stroke-width="3" />
+
+        <!-- 水汪汪黑眼睛 -->
+        <circle cx="-36" cy="-68" r="13" fill="#1e1410" />
+        <circle cx="-40" cy="-72" r="4.5" fill="#ffffff" />
+        <circle cx="36" cy="-68" r="13" fill="#1e1410" />
+        <circle cx="32" cy="-72" r="4.5" fill="#ffffff" />
+
+        <!-- 淡淡腮紅 -->
+        <ellipse cx="-54" cy="-50" rx="14" ry="7" fill="#ff7675" opacity="0.35" />
+        <ellipse cx="54" cy="-50" rx="14" ry="7" fill="#ff7675" opacity="0.35" />
+
+        <!-- 黑亮小鼻子 -->
+        <ellipse cx="0" cy="-48" rx="14" ry="10" fill="#2d201a" />
+        <ellipse cx="-4" cy="-51" rx="4" ry="2.5" fill="#ffffff" opacity="0.6" />
+
+        <!-- 憨厚微笑嘴巴 -->
+        <path d="M-24,-33 Q0,-22 24,-33" fill="none" stroke="#5c4028" stroke-width="3.5" stroke-linecap="round" />
+
+        <!-- 短萌小前腳與後腳 -->
+        <path d="M-68,75 L-68,132 Q-50,142 -32,132 L-32,75" fill="url(#dogFur)" stroke="#b8905c" stroke-width="3" />
+        <path d="M12,78 L12,136 Q32,146 52,136 L52,78" fill="url(#dogFur)" stroke="#b8905c" stroke-width="3" />
+        <path d="M82,115 Q105,112 110,130 Q92,140 76,132" fill="#e2be8d" stroke="#b8905c" stroke-width="3" />
+      </g>
+    </svg>
+
+    <!-- 封面 UI -->
+    <div id="cover-ui">
+      <div class="title-wrapper">
+        <div class="subtitle">✦ 浪漫純愛視覺小說 ✦</div>
+        <h1 class="game-title">霸道海參崴愛上我</h1>
+      </div>
+      <button class="start-btn" id="start-btn">進入遊戲</button>
+    </div>
+
+    <!-- 遊戲主畫面 UI（點擊「進入遊戲」後切換顯示） -->
+    <div id="game-ui">
+      <div class="dialogue-box" id="dialogue-box">
+        <div class="speaker-name" id="speaker-name">海參崴</div>
+        <div class="dialogue-text" id="dialogue-text">汪！這座城堡和整片玫瑰花園，全都是我為妳買下的。</div>
+        <div class="next-hint">點擊對話框繼續 ▼</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const coverUi = document.getElementById('cover-ui');
+    const gameUi = document.getElementById('game-ui');
+    const startBtn = document.getElementById('start-btn');
+    const dialogueBox = document.getElementById('dialogue-box');
+    const speakerName = document.getElementById('speaker-name');
+    const dialogueText = document.getElementById('dialogue-text');
+
+    // 1. 自動產生飄落的玫瑰花瓣（純 CSS + JS）
+    for (let i = 0; i < 18; i++) {
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+      petal.style.left = Math.random() * 100 + 'vw';
+      petal.style.animationDuration = (5 + Math.random() * 6) + 's';
+      petal.style.animationDelay = (Math.random() * 5) + 's';
+      stage.appendChild(petal);
+    }
+
+    // 2. 劇本資料（初學者可直接修改這裡的文字）
+    const script = [
+      { name: "海參崴", text: "汪！這座城堡和整片玫瑰花園，全都是我為妳買下的。" },
+      { name: "海參崴", text: "別看我圓滾滾的，在這片領地上，沒有任何狗敢欺負妳。" },
+      { name: "旁白", text: "陽光灑落在噴泉上，眼前的霸道總裁正用濕潤的黑眼睛緊緊盯著你……" }
+    ];
+
+    let currentLine = 0;
+
+    // 3. 點擊「進入遊戲」按鈕切換畫面
+    startBtn.addEventListener('click', () => {
+      coverUi.style.opacity = '0';
+      setTimeout(() => {
+        coverUi.style.display = 'none';
+        gameUi.style.display = 'flex';
+        // 稍微延遲讓淡入過場生效
+        requestAnimationFrame(() => {
+          gameUi.style.opacity = '1';
+        });
+      }, 800);
+    });
+
+    // 4. 點擊對話框推進劇情
+    dialogueBox.addEventListener('click', () => {
+      currentLine++;
+      if (currentLine < script.length) {
+        speakerName.textContent = script[currentLine].name;
+        dialogueText.textContent = script[currentLine].text;
+      } else {
+        speakerName.textContent = "系統提示";
+        dialogueText.textContent = "（第一章結束——你可以繼續在 script 陣列中新增更多對話與劇情！）";
+      }
+    });
+  </script>
+
+</body>
+</html>
+
